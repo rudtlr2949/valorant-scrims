@@ -62,5 +62,42 @@
 .kov-archive-swiss h3 { color:#bcbcd0; font-size:14px; }
 .kov-archive-swiss .kov-archive-match { margin-bottom:12px; }
 .kov-archive a:focus-visible,.kov-archive summary:focus-visible { outline:2px solid #ff5966; outline-offset:3px; }
+.kov-overview-result { display:grid; grid-template-columns:minmax(0,3fr) minmax(220px,1fr); gap:16px; margin:10px 0 18px; }
+.kov-overview-final { padding:26px; border-top:2px solid #ff4655; background:linear-gradient(125deg,#24212c,#171720 75%); }
+.kov-overview-final-head { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.kov-overview-final-score { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; text-align:center; gap:20px; margin:30px 0; }
+.kov-overview-final-score small { display:block; color:#b6b3c5; margin-bottom:10px; }
+.kov-overview-final-score strong { display:block; font-size:clamp(17px,2vw,26px); overflow-wrap:anywhere; }
+.kov-overview-final-score>div:first-child strong { color:#ffe5e8; }
+.kov-overview-final-score>b { font-size:40px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.kov-overview-final-maps { display:grid; grid-template-columns:repeat(auto-fit,minmax(90px,1fr)); gap:8px; }
+.kov-overview-final-maps>div { display:flex; flex-direction:column; gap:6px; align-items:center; background:#ffffff05; border:1px solid #ffffff12; border-radius:8px; padding:12px 8px; }
+.kov-overview-final-maps small { color:#9995ad; font-size:10px; letter-spacing:1px; }
+.kov-overview-final-maps strong { font-size:13px; }.kov-overview-final-maps span { color:#d3cfe1; font-variant-numeric:tabular-nums; }
+.kov-overview-award { padding:24px; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:12px; }
+.kov-overview-award h3 { font-size:19px; line-height:1.5; margin:0; }.kov-overview-award p { margin:0; line-height:1.8; }
+.kov-overview-award>img { width:80px; height:80px; object-fit:cover; border-radius:12px; }
+.kov-overview-counts strong { font-size:23px; }
+.kov-overview-info { padding:24px; }.kov-overview-info>p { color:#bcb8cc; line-height:1.9; margin:0 0 22px; max-width:900px; }
+.kov-overview-info dl { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:20px; margin:0 0 22px; }
+.kov-overview-info dt { font-size:12px; color:#a29db4; margin-bottom:9px; }.kov-overview-info dd { margin:0; font-size:14px; line-height:1.7; }
+.kov-overview-info dd small { display:block; color:#a39eb3; font-size:11px; }
+.kov-overview-flow { display:grid; grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr) 20px minmax(0,1fr); align-items:center; gap:12px; margin:18px 0; }
+.kov-overview-flow>a { display:flex; flex-direction:column; gap:10px; padding:20px; background:#20202b; border:1px solid #373441; border-radius:12px; text-decoration:none; }
+.kov-overview-flow>a:hover { border-color:#ff5966; }.kov-overview-flow small { font-size:10px; color:#ff9ca6; letter-spacing:1px; }
+.kov-overview-flow strong { font-size:18px; }.kov-overview-flow a>span { color:#b8b3c9; font-size:12px; }.kov-overview-flow>span { color:#7e768e; text-align:center; }
+.kov-overview-teams { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.kov-overview-team { display:flex; align-items:center; gap:14px; padding:18px; text-decoration:none; min-width:0; transition:border-color .15s,background .15s; }
+.kov-overview-team:hover { border-color:#ff5966; background:#ff465509; }
+.kov-overview-team-logo { display:grid; place-items:center; width:44px; height:44px; flex:0 0 44px; border-radius:10px; background:#ff465512; color:#ffb6bf; font-size:15px; font-weight:800; }
+.kov-overview-team-logo img { width:36px; height:36px; object-fit:contain; }
+.kov-overview-team-name { min-width:0; display:flex; flex-direction:column; gap:8px; }.kov-overview-team-name strong { font-size:14px; overflow-wrap:anywhere; }
+.kov-overview-team-name small { align-self:flex-start; color:#bfb6cf; background:#ffffff07; border:1px solid #ffffff12; border-radius:5px; padding:2px 7px; font-size:10px; }
+.kov-overview-team-arrow { margin-left:auto; color:#8e819d; }
+.kov-overview-sponsors { display:flex; flex-wrap:wrap; gap:12px; }.kov-overview-sponsors>.kp-panel { display:flex; gap:16px; align-items:center; justify-content:center; padding:22px 28px; min-height:78px; }
+.kov-overview-sponsors strong { font-size:18px; color:#d4cede; }.kov-overview-sponsors img { max-width:140px; max-height:50px; object-fit:contain; }
+.kov-overview-scope { margin-top:28px; }.kov-overview-scope summary { cursor:pointer; font-size:13px; color:#b6aec7; }
+@media(max-width:900px) { .kov-overview-result { grid-template-columns:1fr; }.kov-overview-award { padding:20px; }.kov-overview-info dl { grid-template-columns:repeat(2,minmax(0,1fr)); }.kov-overview-teams { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:540px) { .kov-overview-final { padding:18px; }.kov-overview-final-score { gap:10px; margin:24px 0; }.kov-overview-final-score>b { font-size:30px; }.kov-overview-final-maps { grid-template-columns:repeat(3,minmax(0,1fr)); }.kov-overview-flow { grid-template-columns:1fr; }.kov-overview-flow>span { transform:rotate(90deg); }.kov-overview-team { gap:10px; padding:13px; }.kov-overview-team-logo { width:32px; height:32px; flex-basis:32px; font-size:11px; }.kov-overview-team-logo img { width:28px; height:28px; }.kov-overview-team-arrow { display:none; }.kov-overview-team-name strong { font-size:12px; }.kov-overview-info { padding:20px; }.kov-overview-sponsors>.kp-panel { flex:1 1 100%; }.kov-overview-info dl { grid-template-columns:1fr; } }
 @media(max-width:1000px) { .kov-archive-match-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:650px) { .kov-archive-hero { min-height:250px; }.kov-archive-hero>div { padding:24px; }.kov-archive-summary,.kov-archive-timeline,.kov-archive-match-grid,.kov-archive-rosters,.kov-archive-swiss { grid-template-columns:1fr; }.kov-archive-series { gap:10px; padding:20px 12px; }.kov-archive-series>span { font-size:16px; }.kov-archive-series>strong { font-size:27px; }.kov-archive-map summary { flex-wrap:wrap; padding:16px; }.kov-archive-tabs a { padding:10px 12px; }.kov-archive-roster-title { flex-wrap:wrap; }.kov-archive .kp-table-scroll { max-width:100%; overflow:auto; } }
