@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {ascend2026 as event} from '../lib/kov-ascend-2026.mjs';
 import {aggregateArchive,renderArchive} from '../lib/kov-archive-view.mjs';
+import {doubleBracketNodes,renderDoubleBracket} from '../lib/kov-double-bracket-view.mjs';
 
 test('archive preserves complete Swiss and double elimination progression',()=>{
  assert.equal(event.swiss.length,10);assert.equal(event.matches.length,14);assert.equal(event.teams.length,12);
@@ -39,4 +40,18 @@ test('unknown scores remain unknown and all routes are usable and escaped',()=>{
  const escaped=structuredClone(event);escaped.teams[0].name='<img src=x onerror=alert(1)>';
  assert.doesNotMatch(renderArchive(escaped,event.id),/<img src=x/);
  assert.match(renderArchive(event,'missing'),/기록이 없습니다/);
+});
+
+test('connected double bracket preserves all match destinations and aligns advancing rounds without changing records',()=>{
+ const before=structuredClone(event.matches),nodes=doubleBracketNodes(event.matches,8);
+ assert.equal(nodes.length,14);assert.equal(new Set(nodes.map(n=>n.bracketSlot)).size,14);
+ const at=slot=>nodes.find(n=>n.bracketSlot===slot);
+ assert.equal(at('U5').y,(at('U1').y+at('U2').y)/2);
+ assert.equal(at('U7').y,(at('U5').y+at('U6').y)/2);
+ assert.ok(at('L1').y>Math.max(...nodes.filter(n=>n.bracketSlot.startsWith('U')).map(n=>n.y))+64);
+ const html=renderDoubleBracket({matches:event.matches,teams:event.teams,size:8,eventId:event.id});
+ assert.equal((html.match(/<path /g)||[]).length,13);
+ for(const m of event.matches)assert.ok(html.includes(`/match/${m.id}`));
+ assert.ok(html.includes('data-from="780400" data-to="780401"'));
+ assert.deepEqual(event.matches,before);
 });

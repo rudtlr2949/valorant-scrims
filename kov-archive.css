@@ -1,4 +1,24 @@
 .kov-archive { color:#ededf4; padding-bottom:32px; }
+.kov-de-legend { display:flex; flex-wrap:wrap; gap:20px; margin:12px 0; color:#a9a4b9; font-size:11px; }
+.kov-de-legend i { display:inline-block; width:7px; height:7px; border-radius:50%; background:#8dd9b9; margin-right:6px; }
+.kov-de-scroll { max-width:100%; overflow:auto; padding:12px 0; border:1px solid #302e3b; border-radius:12px; background:#14141c; scrollbar-color:#4a435d #14141c; }
+.kov-de-canvas { position:relative; margin:14px; isolation:isolate; }
+.kov-de-lines { position:absolute; inset:0; pointer-events:none; z-index:-1; }
+.kov-de-lines path { fill:none; stroke:#817b90; stroke-width:1.5; stroke-linejoin:round; }
+.kov-de-lane { position:absolute; left:16px; right:40px; font-size:9px; color:#766e87; letter-spacing:2px; border-bottom:1px solid #ffffff08; padding-bottom:5px; }
+.kov-de-round { position:absolute; margin:0; width:196px; text-align:center; font-size:12px; color:#c7c0d5; line-height:18px; }
+.kov-de-node { position:absolute; width:196px; }
+.kov-de-node .kov-archive-match { display:block; box-sizing:border-box; width:196px; height:64px; padding:0; text-align:left; text-decoration:none; border:1px solid #777080; border-radius:3px; overflow:hidden; background:#23232e; cursor:pointer; color:#e1dce9; font-family:inherit; }
+.kov-de-node .kov-archive-match:hover { border-color:#ff6572; box-shadow:0 0 0 1px #ff465540; }
+.kov-de-team { display:grid; grid-template-columns:20px minmax(0,1fr) 32px; align-items:center; height:31px; gap:7px; padding-left:8px; font-size:12px; }
+.kov-de-team+.kov-de-team { border-top:1px solid #777080; }
+.kov-de-team>strong { display:grid; place-items:center; border-left:1px solid #777080; height:100%; font-size:12px; font-weight:600; font-variant-numeric:tabular-nums; }
+.kov-de-team.is-winner { background:#426b5e66; color:#bcf0d9; }
+.kov-de-logo { display:grid; place-items:center; width:20px; height:22px; font-size:8px; font-weight:800; color:#9d91b2; }
+.kov-de-logo img { width:19px; height:19px; object-fit:contain; }
+.kov-de-name { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.kov-de-time { display:flex; justify-content:space-between; gap:6px; padding-top:6px; font-size:10px; color:#a8a0ba; line-height:14px; }
+.kov-de-node .kov-archive-match:focus-visible,.kov-de-scroll:focus-visible { outline:2px solid #ff6572; outline-offset:3px; }
 .kov-archive a { color:inherit; }
 .kov-archive-hero { margin:20px 0; position:relative; min-height:300px; border-radius:18px; overflow:hidden; display:flex; align-items:flex-end; background:#191923; isolation:isolate; }
 .kov-archive-hero>img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-2; }
