@@ -1,3 +1,4 @@
+import {teamAbbreviation,teamLogoUrl} from './lib/kov-team-branding.mjs';
 import {championBadge} from './lib/kov-vlr-champions.mjs';
 import { registryCategories, registryCategory } from './kov-registry-category.js';
 import { registryNewestFirst, registryPostDate, registryDateLabel } from './kov-registry-order.js';
@@ -68,7 +69,11 @@ function renderTeam(team) {
   const monogram = document.createElement('span');
   monogram.className = 'kov-registry-monogram';
   monogram.setAttribute('aria-hidden', 'true');
-  monogram.textContent = [...team.name].slice(0, 2).join('').toUpperCase();
+  if (teamLogoUrl(team)) {
+    const image = document.createElement('img');
+    image.src = teamLogoUrl(team); image.alt = ''; image.width = 28; image.height = 28;
+    image.loading = 'lazy'; image.style.objectFit = 'contain'; monogram.append(image);
+  } else monogram.textContent = teamAbbreviation(team);
   const heading = document.createElement('div');
   heading.className = 'kov-registry-heading';
   heading.append(name, captain, date);
