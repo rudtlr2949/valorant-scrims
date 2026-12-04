@@ -1,4 +1,5 @@
 import {createHash,randomUUID} from 'node:crypto';
+import officialSchedule from '../lib/kov-official-schedule-api.mjs';
 import {initialState,applyCommand,publicState,getMatch,isParticipant,RuleError,ensure} from '../lib/kov-core.mjs';
 import {createTournamentRedis} from '../lib/kov-storage.mjs';
 
@@ -57,6 +58,7 @@ export default async function handler(req,res){
   try{
     ensure(['GET','POST'].includes(req.method),'지원하지 않는 요청입니다.',405);
     const query=req.query||Object.fromEntries(new URL(req.url||'/api/kov',`https://${req.headers.host||'localhost'}`).searchParams);
+    if(query.view==='official-schedule')return officialSchedule(req,res);
     phase='identity';const actor=await identity(req);
     if(req.method==='GET'){
       if(query.evidence){

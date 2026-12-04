@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {parseOfficialSchedule} from '../lib/kov-official-schedule.mjs';
-import handler from '../api/official-schedule.js';
+import handler from '../lib/kov-official-schedule-api.mjs';
 const event={__typename:'EventMatch',id:'1',startTime:'2026-12-04T23:00:00Z',state:'unstarted',league:{name:'Pacific',slug:'pacific'},tournament:{name:'VCT'},matchTeams:[{name:'A "Team" {one}',code:'A'},{name:'B',code:'B'}],match:{strategy:{count:3}}};
 test('official page parsing preserves dates and escaped nested names, deduplicating hydration copies',()=>{
  const html=JSON.stringify(event)+JSON.stringify({...event,id:'2',startTime:'2026-12-04T10:00:00Z'})+JSON.stringify(event);

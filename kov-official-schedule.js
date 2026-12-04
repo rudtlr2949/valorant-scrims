@@ -1,7 +1,7 @@
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const official='https://valorantesports.com/en-US/matches';
 let cached=null,pending=null;
-async function load(){if(cached&&Date.now()-cached.at<900000)return cached.data;if(!pending)pending=fetch('/api/official-schedule').then(async r=>{if(!r.ok)throw Error();const data=await r.json();cached={at:Date.now(),data};return data;}).finally(()=>pending=null);return pending;}
+async function load(){if(cached&&Date.now()-cached.at<900000)return cached.data;if(!pending)pending=fetch('/api/kov?view=official-schedule').then(async r=>{if(!r.ok)throw Error();const data=await r.json();cached={at:Date.now(),data};return data;}).finally(()=>pending=null);return pending;}
 const day=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(d));
 class OfficialSchedule extends HTMLElement{
  connectedCallback(){this.region='all';this.period='upcoming';this.innerHTML='<p class="kp-loading" role="status">공식 경기 일정을 불러오는 중입니다…</p>';load().then(data=>{if(this.isConnected){this.data=data;this.draw();}}).catch(()=>{if(this.isConnected)this.innerHTML=`<div class="kp-panel kp-empty"><p>공식 일정을 불러오지 못했습니다.</p><p>잠시 후 다시 방문하거나 공식 사이트에서 확인해 주세요.</p><a class="kp-button primary" href="${official}" target="_blank" rel="noopener noreferrer">공식 일정 보기 ↗</a></div>`;});}
