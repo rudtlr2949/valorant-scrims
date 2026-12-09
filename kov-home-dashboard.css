@@ -7,3 +7,13 @@
 .kh-home .kp-button{text-decoration:none}
 
 .kh-home,.kh-hero,.kh-hero-copy,.kh-hero-art,.kh-content-grid>*{min-width:0;max-width:100%}.kh-hero h1{overflow-wrap:anywhere}.kh-hero-copy>p,.kh-next{overflow-wrap:anywhere}.kh-home .kp-button{white-space:normal}.kh-hero-art{width:100%}
+
+/* Full-bleed artwork with a readable foreground on every screen size. */
+.kh-hero{position:relative;display:block;isolation:isolate;min-height:380px;background:#12131b}
+.kh-hero-art{position:absolute;inset:0;z-index:0;width:100%;height:100%;min-height:0;pointer-events:none}
+.kh-hero-art img{width:100%;height:100%;object-fit:cover;object-position:center 46%;filter:blur(1.3px) brightness(.76);transform:scale(1.015)}
+.kh-hero:after{content:'';position:absolute;inset:0;z-index:0;pointer-events:none;background:linear-gradient(90deg,rgba(10,12,19,.93) 0%,rgba(10,12,19,.8) 38%,rgba(10,12,19,.4) 72%,rgba(10,12,19,.25) 100%)}
+.kh-hero-copy{position:relative;z-index:1;width:72%;padding:38px;min-height:380px;text-shadow:0 1px 8px #0008}
+.kh-hero h1{max-width:700px}.kh-hero-copy>p,.kh-next{color:#d1d4df}.kh-hero-meta span{color:#c1c5d2}.kh-hero .kp-button{position:relative;text-shadow:none;background:#171a24cc}.kh-hero .kp-button.primary{background:var(--kp-accent);border-color:var(--kp-accent)}
+@media(max-width:950px){.kh-hero-copy{width:84%;padding:30px}}
+@media(max-width:620px){.kh-hero{display:block;min-height:370px}.kh-hero-copy{width:100%;padding:27px 22px;min-height:370px}.kh-hero-art{height:100%;min-height:0}.kh-hero-art img{object-position:62% center}.kh-hero:after{background:linear-gradient(90deg,rgba(10,12,19,.86),rgba(10,12,19,.56)),linear-gradient(0deg,rgba(10,12,19,.7),transparent 75%)}.kh-hero h1{font-size:28px;line-height:1.22}}
