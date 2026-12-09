@@ -17,3 +17,10 @@
 .kh-hero h1{max-width:700px}.kh-hero-copy>p,.kh-next{color:#d1d4df}.kh-hero-meta span{color:#c1c5d2}.kh-hero .kp-button{position:relative;text-shadow:none;background:#171a24cc}.kh-hero .kp-button.primary{background:var(--kp-accent);border-color:var(--kp-accent)}
 @media(max-width:950px){.kh-hero-copy{width:84%;padding:30px}}
 @media(max-width:620px){.kh-hero{display:block;min-height:370px}.kh-hero-copy{width:100%;padding:27px 22px;min-height:370px}.kh-hero-art{height:100%;min-height:0}.kh-hero-art img{object-position:62% center}.kh-hero:after{background:linear-gradient(90deg,rgba(10,12,19,.86),rgba(10,12,19,.56)),linear-gradient(0deg,rgba(10,12,19,.7),transparent 75%)}.kh-hero h1{font-size:28px;line-height:1.22}}
+
+/* Let the image establish the banner ratio instead of cropping it to a fixed height. */
+.kh-hero{display:grid;grid-template-columns:minmax(0,1fr);min-height:0}
+.kh-hero-art{position:relative;inset:auto;grid-area:1/1;align-self:stretch;height:auto;min-height:0;display:flex;align-items:center}
+.kh-hero-art img{display:block;width:100%;height:auto;object-fit:contain;object-position:center;transform:none}
+.kh-hero-copy{grid-area:1/1;align-self:center;min-height:0}
+@media(max-width:620px){.kh-hero{display:grid;min-height:0}.kh-hero-art{height:auto;align-self:start}.kh-hero-art img{height:auto;object-fit:contain;object-position:top center}.kh-hero-copy{grid-area:1/1;width:100%;padding:25px 22px;min-height:0;align-self:end}.kh-hero:after{background:linear-gradient(0deg,rgba(10,12,19,.96),rgba(10,12,19,.62) 65%,rgba(10,12,19,.35))}}
