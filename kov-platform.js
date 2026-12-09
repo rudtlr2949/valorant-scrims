@@ -1,4 +1,5 @@
 import {teamAbbreviation} from './lib/kov-team-branding.mjs';
+import {renderHome} from './lib/kov-home-view.mjs';
 import {MAPS,AGENTS,initialState,demoState,applyCommand,standings,metrics,matchSide,currentVeto,eligibleForFinal,parseScoreboard,https,activePlayers,blankScoreboard} from './lib/kov-core.mjs';
 import {renderManualBracket} from './lib/kov-bracket-view.mjs';
 import {bracketEditor} from './lib/kov-bracket-editor.mjs';
@@ -136,14 +137,15 @@ function tournamentMain() {
     const count = key === 'all' ? entries.length : entries.filter(entry => entry.status === key).length;
     return `<button type="button" data-action="tournament-filter" data-filter="${key}" aria-pressed="${tournamentFilter === key}">${label} <span>${count}</span></button>`;
   }).join('');
-  return `<div class="kov-event-heading">
-    <div><h1 class="kp-title">대회</h1><p class="kp-desc">KOV 대회에 참가하거나 지난 경기 결과를 확인하세요.</p></div>
+  const catalog = `<div class="kov-event-heading">
+    <div><h3 class="kp-title">대회 목록</h3><p class="kp-desc">KOV 대회에 참가하거나 지난 경기 결과를 확인하세요.</p></div>
     <div class="kov-event-filters" role="group" aria-label="대회 상태">${filters}</div>
   </div>
   ${admin() ? `<div class="kov-event-admin">${button('대회 등록', 'new-tournament', '', 'small')}</div>` : ''}
   ${visible.length
     ? `<div class="kov-event-grid">${visible.map(entry => entry.historical ? historicalCard(entry.data) : liveTournamentCard(entry.data)).join('')}</div>`
     : empty('해당 상태의 대회가 없습니다.', '다른 상태를 선택해 주세요.')}`;
+  return renderHome({state,actor,pastEvents,archive:ascend2026,historyId,catalog,demo,operationsReady:demo||(!loading&&!storageError)});
 }
 
 function rosterTable(r){return `<div class="kp-table-scroll"><table class="kp-roster-table"><thead><tr><th>구분</th><th>선수</th><th>Riot ID · 참가 당시 명단</th></tr></thead><tbody>${(r?.players||[]).map(p=>`<tr><td>${p.slot==='sub'?'후보':'주전'} ${p.discordId&&p.discordId===r.captainId?'ⓒ':''}</td><td>${esc(p.name)}</td><td>${esc(p.riotId)}</td></tr>`).join('')}</tbody></table></div>`;}

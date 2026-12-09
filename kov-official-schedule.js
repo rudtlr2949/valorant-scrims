@@ -3,10 +3,10 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const mark=(url,label,extra='')=>{const src=officialLogoUrl(url);return `<span class="kos-code ${extra}" aria-hidden="true">${src?`<img src="${esc(src)}" alt="" loading="lazy" decoding="async">`:''}<span>${esc(label)}</span></span>`;};
 const official='https://valorantesports.com/en-US/matches';
 let cached=null,pending=null;
-async function load(){if(cached&&Date.now()-cached.at<900000)return cached.data;if(!pending)pending=fetch('/api/kov?view=official-schedule&logos=1').then(async r=>{if(!r.ok)throw Error();const data=await r.json();cached={at:Date.now(),data};return data;}).finally(()=>pending=null);return pending;}
+export async function loadOfficialSchedule(){if(cached&&Date.now()-cached.at<900000)return cached.data;if(!pending)pending=fetch('/api/kov?view=official-schedule&logos=1').then(async r=>{if(!r.ok)throw Error();const data=await r.json();cached={at:Date.now(),data};return data;}).finally(()=>pending=null);return pending;}
 const day=d=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(d));
 class OfficialSchedule extends HTMLElement{
- connectedCallback(){this.region='all';this.period='upcoming';this.innerHTML='<p class="kp-loading" role="status">공식 경기 일정을 불러오는 중입니다…</p>';load().then(data=>{if(this.isConnected){this.data=data;this.draw();}}).catch(()=>{if(this.isConnected)this.innerHTML=`<div class="kp-panel kp-empty"><p>공식 일정을 불러오지 못했습니다.</p><p>잠시 후 다시 방문하거나 공식 사이트에서 확인해 주세요.</p><a class="kp-button primary" href="${official}" target="_blank" rel="noopener noreferrer">공식 일정 보기 ↗</a></div>`;});}
+ connectedCallback(){this.region='all';this.period='upcoming';this.innerHTML='<p class="kp-loading" role="status">공식 경기 일정을 불러오는 중입니다…</p>';loadOfficialSchedule().then(data=>{if(this.isConnected){this.data=data;this.draw();}}).catch(()=>{if(this.isConnected)this.innerHTML=`<div class="kp-panel kp-empty"><p>공식 일정을 불러오지 못했습니다.</p><p>잠시 후 다시 방문하거나 공식 사이트에서 확인해 주세요.</p><a class="kp-button primary" href="${official}" target="_blank" rel="noopener noreferrer">공식 일정 보기 ↗</a></div>`;});}
  draw(){
   const today=day(Date.now()),regions=[...new Set(this.data.matches.map(m=>m.region))].sort();
   const rows=this.data.matches.filter(m=>(this.region==='all'||m.region===this.region)&&(this.period==='today'?day(m.startTime)===today:m.state==='inProgress'||(m.state!=='completed'&&day(m.startTime)>=today)));

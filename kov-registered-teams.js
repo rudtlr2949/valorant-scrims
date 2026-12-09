@@ -8,7 +8,7 @@ let cachedLookup;
 const rosterCache = new Map();
 
 
-function lookupTeams() {
+export function lookupTeams() {
   if (cachedLookup && Date.now() < cachedLookup.expiresAt) return cachedLookup.request;
   const request = fetch('/api/kov-registered-teams').then(async response => {
     const data = await response.json();
