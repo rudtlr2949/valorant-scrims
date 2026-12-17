@@ -28,3 +28,13 @@ test('homepage exposes plus control to administrators only and escapes partner c
  const html=partnerCards({partners:[{name:'<script>',description:'<img>',url:'javascript:alert(1)',order:1}]});
  assert.doesNotMatch(html,/<script>|<img>|javascript:/);assert.match(html,/&lt;script&gt;/);
 });
+
+test('existing built-in partners edit in place and preserve other cards',()=>{
+ let s=save(initialState(),{...payload,id:'pulsar',name:'Pulsar revised',logoUrl:'/api/kov?partnerLogo=aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa'});
+ assert.equal(s.partners.length,3);assert.equal(s.partners[0].name,'Pulsar revised');assert.equal(s.partners[1].name,'WALLHACK');
+ assert.match(partnerCards(s,true),/data-action="edit-partner" data-id="pulsar"/);assert.doesNotMatch(partnerCards(s,false),/edit-partner/);
+ assert.match(partnerCards(s),/partnerLogo=aaaaaaaa/);
+ assert.throws(()=>save(s,{...payload,id:'missing'}),e=>e.status===404);
+ assert.throws(()=>save(s,{...payload,id:'pulsar'},{id:'member'}),e=>e.status===403);
+ s=save(s,{...payload,id:'pulsar',logoUrl:''});assert.equal(s.partners[0].logoUrl,'');
+});

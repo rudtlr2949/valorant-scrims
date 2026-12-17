@@ -1,3 +1,4 @@
+import {get,put} from '@vercel/blob';
 import {createHash,randomUUID} from 'node:crypto';
 import officialSchedule from '../lib/kov-official-schedule-api.mjs';
 import {initialState,applyCommand,publicState,getMatch,isParticipant,RuleError,ensure} from '../lib/kov-core.mjs';
@@ -59,6 +60,13 @@ export default async function handler(req,res){
     ensure(['GET','POST'].includes(req.method),'지원하지 않는 요청입니다.',405);
     const query=req.query||Object.fromEntries(new URL(req.url||'/api/kov',`https://${req.headers.host||'localhost'}`).searchParams);
     if(query.view==='official-schedule')return officialSchedule(req,res);
+    if(req.method==='GET'&&query.partnerLogo){
+      ensure(/^[a-f0-9-]{36}$/.test(query.partnerLogo),'잘못된 로고 요청입니다.');
+      const result=await get('partners/logos/'+query.partnerLogo+'.json',{storeId:process.env.KOV_REPORTS_STORE_ID,access:'private'});
+      ensure(result?.statusCode===200,'로고를 찾을 수 없습니다.',404);
+      const data=await new Response(result.stream).json();const image=validEvidence(data.image);
+      res.setHeader('Content-Type',image.slice(5,image.indexOf(';')));res.setHeader('Cache-Control','public, max-age=31536000, immutable');return res.status(200).send(Buffer.from(image.split(',')[1],'base64'));
+    }
     phase='identity';const actor=await identity(req);
     if(req.method==='GET'){
       if(query.evidence){
@@ -74,6 +82,14 @@ export default async function handler(req,res){
     const count=await redis(['EVAL',"local n=redis.call('INCR',KEYS[1]);if n==1 then redis.call('EXPIRE',KEYS[1],60) end;return n",1,key(`limit:${actor.id}`)]);ensure(Number(count)<=90,'요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.',429);
     const body=typeof req.body==='string'?JSON.parse(req.body):req.body;ensure(body&&typeof body.type==='string','잘못된 요청입니다.');
     if(body.type==='sendNotification')return res.status(200).json(await sendNotice(body.payload?.id,actor));
+    if(body.type==='savePartner'&&body.payload?.logoImage){
+      ensure(actor.isAdmin,'운영진만 로고를 업로드할 수 있습니다.',403);
+      const image=validEvidence(body.payload.logoImage);const {state}=await readState();
+      applyCommand(state,body,actor);
+      ensure(process.env.KOV_REPORTS_STORE_ID,'이미지 저장소가 연결되지 않았습니다.',503);
+      const logoId=randomUUID();await put('partners/logos/'+logoId+'.json',JSON.stringify({image}),{storeId:process.env.KOV_REPORTS_STORE_ID,access:'private',addRandomSuffix:false,contentType:'application/json'});
+      body.payload.logoUrl='/api/kov?partnerLogo='+logoId;delete body.payload.logoImage;
+    }
     let evidenceId=null;
     if(body.type==='submitResult'){
       const {state}=await readState();const m=getMatch(state,body.payload?.matchId);ensure([m.rosterA?.captainId,m.rosterB?.captainId].includes(actor.id),'이 경기의 주장만 결과를 제출할 수 있습니다.',403);
