@@ -26,6 +26,8 @@ test('API fails closed without storage and never trusts client-side admin flags'
     response=await request('POST',{type:'generateSwiss',payload:{},actor:{isAdmin:true}},'viewer-test');assert.equal(response.code,403);
     response=await request('POST',{type:'savePartner',payload:{logoImage:'invalid'},actor:{isAdmin:true}},'viewer-test');assert.equal(response.code,403);
     response=await request('POST',{type:'savePartner',payload:{logoImage:'invalid'}},'admin-test');assert.equal(response.code,400);
+    response=await request('GET',undefined,'viewer-test',{view:'registry-additions'});assert.equal(response.code,403);
+    response=await request('GET',undefined,null,{view:'registry-additions'});assert.equal(response.code,401);
     response=await request('GET',undefined,'admin-test');assert.equal(response.body.actor.isAdmin,true);assert.ok(lastStateKey.includes('preview-test-branch'));
     const start=Date.now()+86400000;
     response=await request('POST',{type:'saveTournament',payload:{name:'API test',year:2026,kind:'WINTER',startAt:new Date(start).toISOString(),endAt:new Date(start+86400000).toISOString(),deadline:new Date(start-60000).toISOString(),bestOf:3,capacity:8,mapPool:['Ascent','Bind','Haven','Split','Icebox','Lotus','Sunset']}},'admin-test');

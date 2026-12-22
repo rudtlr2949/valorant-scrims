@@ -1,3 +1,6 @@
+import {readCachedDirectory,registryRedis} from '../workers/registry/core.mjs';
+import {registryNamespace} from '../workers/registry/config.mjs';
+import {recordAdditions} from '../workers/registry/additions.mjs';
 import {get,put} from '@vercel/blob';
 import {createHash,randomUUID} from 'node:crypto';
 import officialSchedule from '../lib/kov-official-schedule-api.mjs';
@@ -69,6 +72,16 @@ export default async function handler(req,res){
     }
     phase='identity';const actor=await identity(req);
     if(req.method==='GET'){
+      if(query.view==='registry-additions'){
+        ensure(actor,'Discord 로그인이 필요합니다.',401);ensure(actor.isAdmin,'운영진만 신규 등록 내역을 볼 수 있습니다.',403);
+        const prefix=registryNamespace(process.env.KOV_REGISTRY_BOT_TOKEN?.trim()||'');
+        const directory=await readCachedDirectory();ensure(directory&&!directory.stale,'등록 명단을 확인하지 못했습니다. 잠시 후 다시 조회해 주세요.',503);
+        const feeds=[];for(const [scope,teams] of [['formal',directory.teams],['premier',directory.premierTeams]]){
+          if(!Array.isArray(teams))continue;const raw=await registryRedis(['GET',prefix+':arrivals:'+scope]);
+          feeds.push(raw?JSON.parse(raw):await recordAdditions(registryRedis,prefix,scope,teams));
+        }
+        return res.status(200).json({items:feeds.flatMap(x=>x.items).sort((a,b)=>b.detectedAt-a.detectedAt).slice(0,300),baselineAt:Math.min(...feeds.map(x=>x.baselineAt)),liveConnected:directory.liveConnected,checkedAt:Date.now()});
+      }
       if(query.evidence){
         ensure(actor,'로그인이 필요합니다.',401);const {state}=await readState();const sub=state.submissions.find(x=>x.evidenceId===query.evidence);ensure(sub,'증빙 자료를 찾을 수 없습니다.',404);const m=getMatch(state,sub.matchId);ensure(actor.isAdmin||isParticipant(m,actor),'해당 경기 참가자와 운영진만 증빙을 볼 수 있습니다.',403);
         const item=await redis(['GET',key(`evidence:${query.evidence}`)]);ensure(item,'증빙 보관 기간이 만료되었습니다.',404);const evidence=JSON.parse(item);return res.status(200).json({image:evidence.image});

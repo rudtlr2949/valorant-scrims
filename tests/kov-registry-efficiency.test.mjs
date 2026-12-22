@@ -65,7 +65,7 @@ test('incremental management sync rereads only dirty threads and persists indivi
   const parent = [...managedChannels.keys()][0], commands = [], read = [];
   const threads = [{ id: '101', name: 'One', parent_id: parent }, { id: '102', name: 'Two', parent_id: parent }];
   const client = { request: async path => threads.find(t => path === '/channels/' + t.id) };
-  const redis = async command => { commands.push(command); return null; };
+  const memory=new Map(); const redis = async command => { commands.push(command);if(command[0]==='GET')return memory.get(command[1])||null;if(command[0]==='EVAL'&&command[1].includes('ARGV[2]')){if((memory.get(command[3])||'')!==command[4])return 0;memory.set(command[3],command[5]);return 1;} return null; };
   const collector = new ManagedRegistry(client, redis, 'fixture');
   let inventory = 0;
   collector.inventory = async () => { inventory++; return threads; };

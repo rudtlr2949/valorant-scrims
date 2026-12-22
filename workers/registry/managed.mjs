@@ -1,3 +1,4 @@
+import {recordAdditions} from './additions.mjs';
 import { guildId } from './config.mjs';
 
 export const managedChannels = new Map([
@@ -247,6 +248,7 @@ export class ManagedRegistry {
     const payload = JSON.stringify({ ...result, updatedAt: undefined });
     if (payload !== this.lastPremierPayload) {
       await this.redis(['SET', this.prefix + ':managed:premier', JSON.stringify(result)]);
+      await recordAdditions(this.redis,this.prefix,'premier',result.premierTeams||[],this.now());
       this.lastPremierPayload = payload;
     }
     this.premier = result;
@@ -315,6 +317,7 @@ export class ManagedRegistry {
       const payload = JSON.stringify({ ...snapshot, updatedAt: undefined });
       if (payload !== this.lastDirectoryPayload) {
         await this.redis(['SET', this.prefix + ':managed:public', JSON.stringify(snapshot)]);
+        await recordAdditions(this.redis,this.prefix,'formal',finalTeams,this.now());
         this.lastDirectoryPayload = payload;
       }
       if (cacheChanged) await this.redis(['HSET', this.prefix + ':managed:threads:v3', ...changedFields]);
