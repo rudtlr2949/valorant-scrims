@@ -6,7 +6,17 @@
 - 프리미어: 1337304240229580851
 일반 신청 채널과 O/X 반응은 현재 명단의 직접 입력으로 사용하지 않는다. 기존 events.mjs/core.mjs 이력 파서는 과거 데이터와 테스트용으로 보존한다. 봇은 Discord 메시지나 역할을 쓰지 않는다.
 
-## 실행과 저장
+## 예약 실행 (2027년 1월부터)
+
+상시 Vercel Daemon 설정을 제거했다. `.github/workflows/registry-sync.yml`이 짧은 GitHub OIDC 토큰으로 기존 `/api/kov?view=registry-sync`를 호출한다. Discord/Redis 비밀은 Vercel 밖으로 전달하지 않는다. 신뢰 범위는 저장소 ID 1160777692, main 브랜치의 지정 workflow와 schedule/workflow_dispatch 이벤트뿐이다.
+
+한국시간 2027년 1월은 매시간 변경분 확인, 00시는 전체 점검이다. 2월부터는 매일 00시 전체 점검만 한다. GitHub 예약 실행은 지연·누락 가능성이 있으므로 정각 실행을 보장하지 않는다. 00시 점검이 누락되면 다음 실행에서 전체 점검한다. 2027년 1월 1일 전에는 실제 점검을 시작하지 않는다. 수동 실행의 probe=true는 비밀 연결과 명단을 변경하지 않고 OIDC 인증만 검사한다.
+
+매 실행마다 활성·보관 스레드 목록을 확인하고 캐시의 제목/last_message_id가 달라진 스레드만 읽는다. 본문 수정처럼 마지막 메시지 ID에 드러나지 않는 변경은 일일 전체 점검에서 반영한다. 전체 점검은 최대 40개씩 체크포인트를 저장하고 모든 조각이 끝나기 전에는 기존 공개 명단을 유지한다. 각 HTTP 작업이 끝나면 함수가 종료되며 대기 서버는 없다. 최대 45분 runner 제한과 300초 함수 제한을 적용한다.
+
+`/api/kov?view=registry-sync-metrics&month=2027-01`은 운영진 전용 계측 조회다. KST 시간 슬롯별 성공·실패/조각 수/시간/Discord 실제 HTTP 수·응답 바이트/Redis 앱 계측을 보존한다. 내부 Redis 명령, 다른 사이트 기능, 강제 timeout으로 미저장된 작업, GitHub 대기/부팅, 실제 제공자 청구량과는 다르다. GitHub 실행 로그와 Vercel/Upstash 대시보드도 함께 검증한다.
+
+## 기존 상시 실행과 저장 (이전 방식)
 Node 24, npm ci, npm run registry:worker. 환경변수는 KOV_REGISTRY_BOT_TOKEN, UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN, BLOB_READ_WRITE_TOKEN이다. 비밀값은 환경으로만 주입한다. Docker 빌드도 잠금 파일로 설치한다.
 
 Gateway 이벤트는 변경된 관리 스레드만 무효화한다. 기본 2초 동안 묶어 처리하며, 신규/수정/삭제/제목 변경/해체를 현재 기록으로 다시 계산한다. 전체 활성·보관 스레드 대조는 시작/새 Gateway 세션과 하루 1회 수행한다. 재시작 후 전체 대조로 세션 체크포인트와 메모리 작업 사이의 공백을 복구한다. Redis 캐시는 스레드별 해시 필드로 저장하고 변경 필드만 갱신한다. 공개 최종 명단은 내용이 달라졌을 때만 교체한다. 불완전한 수집 결과는 공개하지 않는다.

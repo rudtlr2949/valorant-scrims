@@ -17,6 +17,7 @@ export async function rebuildPublicBackup(discord) {
     if (command === 'SET') { values.set(key, args[0]); return 'OK'; }
     if (command === 'HSET') { values.set(key, args); return args.length / 2; }
     if (command === 'HDEL') return 0;
+    if(command==='EVAL'&&key.includes("ARGV[2]")){if((values.get(args[1])||'')!==args[2])return 0;values.set(args[1],args[3]);return 1;}
     throw new Error('Unsupported backup operation');
   };
   const collector = new ManagedRegistry(discord, memory, 'backup');

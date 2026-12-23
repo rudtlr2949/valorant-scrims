@@ -254,12 +254,12 @@ export class ManagedRegistry {
     this.premier = result;
     return result;
   }
-  async sync({ full = true } = {}) {
+  async sync({ full = true, refreshInventory = false, refreshBefore = 0, maxReads = Infinity } = {}) {
     const statusKey = this.prefix + ':managed:status';
     const status = { state: 'syncing', at: this.now(), processed: 0, total: 0 };
     await this.redis(['SET', statusKey, JSON.stringify(status)]);
     try {
-      if (full || this.premierDirty || !this.premier) { this.premierDirty = false; await this.syncPremier(); }
+      if ((full && !refreshBefore) || this.premierDirty || !this.premier) { this.premierDirty = false; await this.syncPremier(); }
       if (!this.cache.size) {
         const fields = await this.redis(['HGETALL', this.prefix + ':managed:threads:v3']);
         if (Array.isArray(fields)) for (let i = 0; i < fields.length; i += 2) this.cache.set(fields[i], JSON.parse(fields[i + 1]));
@@ -272,7 +272,7 @@ export class ManagedRegistry {
       const dirty = new Set(this.dirty), deleted = new Set(this.deleted);
       this.dirty.clear(); this.deleted.clear();
       try {
-        if (full || !this.threads.size) this.threads = new Map((await this.inventory()).map(t => [t.id, t]));
+        if (full || refreshInventory || !this.threads.size) this.threads = new Map((await this.inventory()).map(t => [t.id, t]));
         else for (const id of dirty) {
           if (deleted.has(id)) this.threads.delete(id);
           else {
@@ -287,11 +287,18 @@ export class ManagedRegistry {
       for (const id of removed) this.cache.delete(id);
       status.total = threads.length; this.threadIds = new Set(threads.map(thread => thread.id));
       const teams = [], temporaryTeams = [], reviewChanges = []; let closed = 0, cacheChanged = false, progressAt = this.now();
+      let reads=0;
       for (const thread of threads) {
         const signature = `v2:${thread.name}:${thread.last_message_id || ''}`;
         let cached = this.cache.get(thread.id);
-        if (!cached || cached.signature !== signature || full || dirty.has(thread.id)
+        if (!cached || cached.signature !== signature || (full && (!refreshBefore || cached.at < refreshBefore)) || dirty.has(thread.id)
           || (temporaryCollections.has(thread.id) || thread.id === foreignCollection) && !cached.result.collection) {
+          if(reads>=maxReads){
+            if(changedFields.length)await this.redis(['HSET',this.prefix+':managed:threads:v3',...changedFields]);
+            await this.redis(['SET',statusKey,JSON.stringify({...status,state:'syncing',at:this.now()})]);
+            return {incomplete:true,reads,processed:status.processed,total:threads.length};
+          }
+          reads++;
           cached = { signature, thread, at: this.now(), result: await this.readThread(thread) };
           this.cache.set(thread.id, cached);
           cacheChanged = true;

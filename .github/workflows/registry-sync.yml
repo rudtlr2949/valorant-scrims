@@ -1,0 +1,31 @@
+name: KOV scheduled registry sync
+on:
+  schedule:
+    - cron: '0 * * 1 *'
+    - cron: '0 15 * * *'
+    - cron: '0 16-23 31 12 *'
+  workflow_dispatch:
+    inputs:
+      probe:
+        description: Validate scheduler authentication without syncing
+        type: boolean
+        default: true
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: kov-registry-sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Run and exit
+        env:
+          KOV_PROBE: ${{ inputs.probe }}
+        run: node scripts/registry-sync.mjs

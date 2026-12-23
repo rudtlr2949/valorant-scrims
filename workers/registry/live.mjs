@@ -169,6 +169,8 @@ export async function readLivePublic(token, redis, now = Date.now, { managedOnly
   data.temporaryTeams = (data.temporaryTeams || []).filter(team => team.expiresAt > now());
   data.liveConnected = Boolean(heartbeat?.connected && now() - heartbeat.at < 180000);
   data.liveUpdatedAt = heartbeat?.at || null;
+  const scheduled=JSON.parse(await redis(['GET',prefix+':scheduled:status'])||'null');
+  if(scheduled){data.syncMode='scheduled';data.lastSyncAt=scheduled.lastSuccessAt;const window=new Date(now()+9*3600000).toISOString().startsWith('2027-01')?3*3600000:27*3600000;data.syncHealthy=!!scheduled.lastSuccessAt&&now()-scheduled.lastSuccessAt<window;}
   data.managementSync = JSON.parse(await redis(['GET', prefix + ':managed:status']) || 'null');
   const premier = JSON.parse(await redis(['GET', prefix + ':managed:premier']) || 'null');
   if (premier) {

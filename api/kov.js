@@ -1,3 +1,4 @@
+import {scheduledSync} from '../workers/registry/scheduled.mjs';
 import {readCachedDirectory,registryRedis} from '../workers/registry/core.mjs';
 import {registryNamespace} from '../workers/registry/config.mjs';
 import {recordAdditions} from '../workers/registry/additions.mjs';
@@ -63,6 +64,7 @@ export default async function handler(req,res){
     ensure(['GET','POST'].includes(req.method),'지원하지 않는 요청입니다.',405);
     const query=req.query||Object.fromEntries(new URL(req.url||'/api/kov',`https://${req.headers.host||'localhost'}`).searchParams);
     if(query.view==='official-schedule')return officialSchedule(req,res);
+    if(query.view==='registry-sync'){ensure(req.method==='POST','POST 요청만 지원합니다.',405);return await scheduledSync(req,res);}
     if(req.method==='GET'&&query.partnerLogo){
       ensure(/^[a-f0-9-]{36}$/.test(query.partnerLogo),'잘못된 로고 요청입니다.');
       const result=await get('partners/logos/'+query.partnerLogo+'.json',{storeId:process.env.KOV_REPORTS_STORE_ID,access:'private'});
@@ -72,6 +74,10 @@ export default async function handler(req,res){
     }
     phase='identity';const actor=await identity(req);
     if(req.method==='GET'){
+      if(query.view==='registry-sync-metrics'){
+        ensure(actor,'로그인이 필요합니다.',401);ensure(actor.isAdmin,'운영진만 조회할 수 있습니다.',403);ensure(/^202[0-9]-[01][0-9]$/.test(query.month||''),'월을 지정해 주세요.');
+        const prefix=registryNamespace(process.env.KOV_REGISTRY_BOT_TOKEN?.trim()||'');const rows=await registryRedis(['HGETALL',prefix+':scheduled:month:'+query.month]);const runs=[];if(Array.isArray(rows))for(let i=1;i<rows.length;i+=2)runs.push(JSON.parse(rows[i]));return res.status(200).json({month:query.month,runs,scope:'application-measured-lower-bound',note:'Redis 내부 명령·다른 기능·실행 실패로 저장되지 않은 구간·제공자 청구량은 별도 확인 필요'});
+      }
       if(query.view==='registry-additions'){
         ensure(actor,'Discord 로그인이 필요합니다.',401);ensure(actor.isAdmin,'운영진만 신규 등록 내역을 볼 수 있습니다.',403);
         const prefix=registryNamespace(process.env.KOV_REGISTRY_BOT_TOKEN?.trim()||'');
@@ -80,7 +86,7 @@ export default async function handler(req,res){
           if(!Array.isArray(teams))continue;const raw=await registryRedis(['GET',prefix+':arrivals:'+scope]);
           feeds.push(raw?JSON.parse(raw):await recordAdditions(registryRedis,prefix,scope,teams));
         }
-        return res.status(200).json({items:feeds.flatMap(x=>x.items).sort((a,b)=>b.detectedAt-a.detectedAt).slice(0,300),baselineAt:Math.min(...feeds.map(x=>x.baselineAt)),liveConnected:directory.liveConnected,checkedAt:Date.now()});
+        return res.status(200).json({items:feeds.flatMap(x=>x.items).sort((a,b)=>b.detectedAt-a.detectedAt).slice(0,300),baselineAt:Math.min(...feeds.map(x=>x.baselineAt)),syncMode:directory.syncMode,lastSyncAt:directory.lastSyncAt,syncHealthy:directory.syncHealthy,liveConnected:directory.liveConnected,checkedAt:Date.now()});
       }
       if(query.evidence){
         ensure(actor,'로그인이 필요합니다.',401);const {state}=await readState();const sub=state.submissions.find(x=>x.evidenceId===query.evidence);ensure(sub,'증빙 자료를 찾을 수 없습니다.',404);const m=getMatch(state,sub.matchId);ensure(actor.isAdmin||isParticipant(m,actor),'해당 경기 참가자와 운영진만 증빙을 볼 수 있습니다.',403);
