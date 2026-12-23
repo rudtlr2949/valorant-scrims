@@ -339,4 +339,4 @@ window.addEventListener('message', event => {
   else toast('브라우저의 저장소 접근을 허용해 주세요.');
 });
 window.addEventListener('storage',e=>{if(demo&&e.key==='kov-demo-v2'){try{state=JSON.parse(e.newValue);render();}catch{}}else if(e.key==='discordToken')fetchState(true);});
-if(demo)loadDemo();render();if(!demo&&(route[0]!=='archive'||route[1]?.startsWith('live-')))fetchState(true);setInterval(updateTimer,250);setInterval(()=>{if(document.visibilityState==='visible'&&!['registry','archive','esports'].includes(route[0]))fetchState();},4000);
+if(demo)loadDemo();render();if(!demo&&route[0]!=='esports')fetchState(true);setInterval(updateTimer,250);setInterval(()=>{if(document.visibilityState==='visible'&&!['registry','archive','esports'].includes(route[0]))fetchState();},4000);
