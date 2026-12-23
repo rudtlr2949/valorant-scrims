@@ -33,7 +33,7 @@ test('API fails closed without storage and never trusts client-side admin flags'
     response=await request('POST',{type:'saveTournament',payload:{name:'API test',year:2026,kind:'WINTER',startAt:new Date(start).toISOString(),endAt:new Date(start+86400000).toISOString(),deadline:new Date(start-60000).toISOString(),bestOf:3,capacity:8,mapPool:['Ascent','Bind','Haven','Split','Icebox','Lotus','Sunset']}},'admin-test');
     assert.equal(response.code,200);assert.equal(response.body.state.tournaments.length,1);
     const saved=response.body.state.tournaments[0];response=await request('GET');assert.equal(response.body.state.tournaments[0].id,saved.id);assert.equal(response.body.state.audit.length,0);
-    response=await request('POST',{type:'submitResult',payload:{matchId:'missing',image:'not-an-image'}},'viewer-test');assert.equal(response.code,404);
+    response=await request('POST',{type:'submitResult',payload:{matchId:'missing',image:'not-an-image'}},'viewer-test');assert.equal(response.code,403);
     global.fetch=async()=>{throw new TypeError('fetch failed');};
     response=await request('GET');assert.equal(response.code,200);assert.equal(response.body.storageReady,false);assert.ok(response.body.storageError.includes('Upstash'));
     response=await request('POST',{type:'generateSwiss',payload:{}},'admin-test');assert.equal(response.code,503);

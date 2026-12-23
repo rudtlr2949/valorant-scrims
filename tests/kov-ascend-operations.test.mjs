@@ -48,6 +48,6 @@ test('Ascend Swiss starts on its fixed map after both captains are ready and pre
  const actor={id:m.rosterA.captainId,name:'A'};s=run(s,'startVeto',{matchId:m.id},actor);m=s.matches.find(x=>x.id===m.id);
  assert.equal(m.status,'playing');assert.equal(m.maps[0].name,'Bind');assert.deepEqual(m.maps[0].startSide,{team:'A',side:'attack'});
  const rows=blankScoreboard(m).map(p=>({...p,kills:15,deaths:10,assists:5,agent:'Jett',reviewed:true}));
- s=run(s,'submitResult',{matchId:m.id,mapIndex:0,roundA:13,roundB:7,rows,evidenceId:'verified-evidence'},actor);s=run(s,'reviewResult',{id:s.submissions.at(-1).id,status:'confirmed'});
+ s=run(s,'submitResult',{matchId:m.id,mapIndex:0,roundA:13,roundB:7,rows,evidenceId:'verified-evidence'});s=run(s,'reviewResult',{id:s.submissions.at(-1).id,status:'confirmed'});
  assert.equal(s.matches.find(x=>x.id===m.id).status,'finished');assert.equal(s.submissions.at(-1).rows.length,10);
 });

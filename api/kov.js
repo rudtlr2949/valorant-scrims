@@ -111,7 +111,7 @@ export default async function handler(req,res){
     }
     let evidenceId=null;
     if(body.type==='submitResult'){
-      const {state}=await readState();const m=getMatch(state,body.payload?.matchId);ensure([m.rosterA?.captainId,m.rosterB?.captainId].includes(actor.id),'이 경기의 주장만 결과를 제출할 수 있습니다.',403);
+      ensure(actor.isAdmin,'운영진만 선수·팀 기록을 작성할 수 있습니다.',403);const {state}=await readState();getMatch(state,body.payload?.matchId);
       const image=validEvidence(body.payload.image);evidenceId=randomUUID();body.payload.evidenceId=evidenceId;delete body.payload.image;
       await redis(['SET',key(`evidence:${evidenceId}`),JSON.stringify({owner:actor.id,matchId:m.id,image}),'EX',365*86400]);
     }

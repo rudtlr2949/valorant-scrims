@@ -18,7 +18,7 @@ function completeMatch(source,mid,winner='A'){
   let m=s.matches.find(m=>m.id===mid);
   while(m.status!=='finished'){
     const rows=blankScoreboard(m).map(p=>({...p,agent:'Jett',kills:20,deaths:12,assists:5,reviewed:true,confidence:91}));
-    s=command(s,'submitResult',{matchId:mid,mapIndex:m.maps.filter(x=>x.result).length,roundA:winner==='A'?13:7,roundB:winner==='B'?13:7,rows,evidenceId:'fixture-evidence'},captain(s,mid,'A'));
+    s=command(s,'submitResult',{matchId:mid,mapIndex:m.maps.filter(x=>x.result).length,roundA:winner==='A'?13:7,roundB:winner==='B'?13:7,rows,evidenceId:'fixture-evidence'},admin);
     const sub=s.submissions.at(-1);s=command(s,'reviewResult',{id:sub.id,status:'confirmed'});m=s.matches.find(m=>m.id===mid);
   }
   return s;
