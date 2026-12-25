@@ -3,7 +3,7 @@ import {eventSponsors,sponsorButton,sponsorPanel,sponsorSelectionForm} from './l
 import './kov-registry-additions.js';
 import {teamAbbreviation} from './lib/kov-team-branding.mjs';
 import {renderHome} from './lib/kov-home-view.mjs';
-import {partnersFor,PARTNER_CATEGORIES} from './lib/kov-partners.mjs';
+import {partnerCards,partnersFor,PARTNER_CATEGORIES} from './lib/kov-partners.mjs';
 import {MAPS,AGENTS,initialState,demoState,applyCommand,standings,metrics,matchSide,currentVeto,eligibleForFinal,parseScoreboard,https,activePlayers,blankScoreboard} from './lib/kov-core.mjs';
 import {renderManualBracket} from './lib/kov-bracket-view.mjs';
 import {bracketEditor} from './lib/kov-bracket-editor.mjs';
@@ -193,13 +193,14 @@ function adminPage(){if(!admin())return top('STAFF ONLY','운영진 관리실','
 function loginRequired(staff=false){return empty(staff?'운영진 권한이 필요합니다.':'Discord 로그인이 필요합니다.',staff?'igyeongsig_ 계정은 서버에서 Discord 계정을 검증한 뒤 운영진 권한을 부여합니다.':'로그인한 팀 주장은 신청·체크인·밴픽·결과 제출을 진행할 수 있습니다.',demo?'<span class="kp-meta">상단 역할에서 운영진 또는 주장을 선택해 주세요.</span>':button('Discord 로그인','login','','primary'));}
 function notFound(){return empty('요청한 대회 또는 경기를 찾을 수 없습니다.','대회 메인에서 다시 선택해 주세요.',go('대회 메인','tournaments'));}
 
+function sponsorsPage(){return top('PARTNERS','스폰서·협력사','KOV와 함께하는 스폰서·협력사를 만나보세요.')+'<div class="kh-home"><section class="kh-section"><div class="kh-heading"><div><h2>스폰서·협력사</h2><p>공식 채널과 제품, 브랜드 소식을 확인하세요.</p></div>'+(admin()?'<button type="button" class="kh-partner-add" data-action="add-partner" aria-label="스폰서 추가">+</button>':'')+'</div>'+partnerCards(state,admin())+'</section></div>';}
 function officialSchedulePage(){return top('VALORANT ESPORTS','공식 e스포츠 경기 일정','Riot Games 공식 일정 · 한국시간 기준으로 예정 경기와 진행 중인 경기를 확인하세요.')+'<kov-official-schedule></kov-official-schedule>';}
 function render(){
-  let content='';try{switch(route[0]){case 'archive':content=archivePage(route[1],route[2],route[3]);break;case 'tournaments':content=tournamentMain();break;case 'tournament':content=tournamentDetail(route[1]);break;case 'apply':content=applicationPage(route[1]);break;case 'bracket':content=bracketPage(route[1]);break;case 'match':content=matchPage(route[1]);break;case 'veto':content=vetoPage(route[1]);break;case 'result':content=resultPage(route[1]);break;case 'registry':content=top('KOV','등록 팀·클랜','운영진 관리 기록을 기준으로 정리한 팀·클랜 명단입니다. 대회 참가 승인은 각 대회에서 확인할 수 있습니다.')+'<kov-registered-teams></kov-registered-teams>';break;case 'esports':content=officialSchedulePage();break;case 'records':content=recordsPage();break;case 'hall':content=hallPage();break;case 'admin':content=adminPage();break;default:content=notFound();}}catch(error){content=empty('화면을 불러오지 못했습니다.',error.message,go('대회 메인','tournaments'));}
+  let content='';try{switch(route[0]){case 'archive':content=archivePage(route[1],route[2],route[3]);break;case 'tournaments':content=tournamentMain();break;case 'tournament':content=tournamentDetail(route[1]);break;case 'apply':content=applicationPage(route[1]);break;case 'bracket':content=bracketPage(route[1]);break;case 'match':content=matchPage(route[1]);break;case 'veto':content=vetoPage(route[1]);break;case 'result':content=resultPage(route[1]);break;case 'registry':content=top('KOV','등록 팀·클랜','운영진 관리 기록을 기준으로 정리한 팀·클랜 명단입니다. 대회 참가 승인은 각 대회에서 확인할 수 있습니다.')+'<kov-registered-teams></kov-registered-teams>';break;case 'sponsors':content=sponsorsPage();break;case 'esports':content=officialSchedulePage();break;case 'records':content=recordsPage();break;case 'hall':content=hallPage();break;case 'admin':content=adminPage();break;default:content=notFound();}}catch(error){content=empty('화면을 불러오지 못했습니다.',error.message,go('대회 메인','tournaments'));}
   if(route[0]==='tournament'&&tour(route[1])?.status!=='finished')content+=sponsorPanel(state,'live-'+route[1],admin(),tour(route[1])?.name);
   app.innerHTML=statusBar()+(!demo&&storageError&&!['archive','esports'].includes(route[0])?`<div class="kp-note red">${esc(storageError)} ${button('연결 재확인','refresh-server','','small')}</div>`:'')+routeNav()+content+`<footer class="kp-footer"><strong>KOV 발로란트 대회</strong></footer>`;
   app.querySelectorAll('.kh-partner-logo img').forEach(img=>{img.onerror=()=>img.remove();});
-  const section = ['registry', 'esports', 'records', 'hall', 'admin'].includes(route[0]) ? route[0] : 'tournaments';
+  const section = ['registry', 'esports', 'records', 'hall', 'sponsors', 'admin'].includes(route[0]) ? route[0] : 'tournaments';
   document.querySelectorAll('[data-kov-nav]').forEach(link => {
     if (link.dataset.kovNav === 'admin') link.hidden = !admin();
     if (link.dataset.kovNav === section) link.setAttribute('aria-current', 'page');
@@ -340,4 +341,5 @@ window.addEventListener('message', event => {
   else toast('브라우저의 저장소 접근을 허용해 주세요.');
 });
 window.addEventListener('storage',e=>{if(demo&&e.key==='kov-demo-v2'){try{state=JSON.parse(e.newValue);render();}catch{}}else if(e.key==='discordToken')fetchState(true);});
-if(demo)loadDemo();render();if(!demo&&route[0]!=='esports')fetchState(true);setInterval(updateTimer,250);setInterval(()=>{if(document.visibilityState==='visible'&&!['registry','archive','esports'].includes(route[0]))fetchState();},4000);
+if(demo)loadDemo();render();if(!demo&&route[0]!=='esports')fetchState(true);setInterval(updateTimer,250);setInterval(()=>{if(document.visibilityState==='visible'&&!['registry','archive','esports','sponsors'].includes(route[0]))fetchState();},4000);
+
