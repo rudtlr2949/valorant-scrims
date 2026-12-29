@@ -194,7 +194,7 @@ function loginRequired(staff=false){return empty(staff?'운영진 권한이 필�
 function notFound(){return empty('요청한 대회 또는 경기를 찾을 수 없습니다.','대회 메인에서 다시 선택해 주세요.',go('대회 메인','tournaments'));}
 
 function sponsorsPage(){return top('PARTNERS','스폰서·협력사','KOV와 함께하는 스폰서·협력사를 만나보세요.')+'<div class="kh-home"><section class="kh-section"><div class="kh-heading"><div><h2>스폰서·협력사</h2><p>공식 채널과 제품, 브랜드 소식을 확인하세요.</p></div>'+(admin()?'<button type="button" class="kh-partner-add" data-action="add-partner" aria-label="스폰서 추가">+</button>':'')+'</div>'+partnerCards(state,admin())+'</section></div>';}
-function officialSchedulePage(){return top('VALORANT ESPORTS','공식 e스포츠 경기 일정','Riot Games 공식 일정 · 한국시간 기준으로 예정 경기와 진행 중인 경기를 확인하세요.')+'<kov-official-schedule></kov-official-schedule>';}
+function officialSchedulePage(){return top('VALORANT ESPORTS','공식 e스포츠 경기 일정','VLR.gg 일정·최근 결과 · 한국시간 기준으로 경기 정보를 확인하세요.')+'<kov-official-schedule></kov-official-schedule>';}
 let sponsorFocusFrame=0;
 function animateSponsorFocus(){
  cancelAnimationFrame(sponsorFocusFrame);const strip=app.querySelector('.kh-logo-strip');if(!strip||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
