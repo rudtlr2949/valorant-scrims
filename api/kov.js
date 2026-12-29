@@ -1,3 +1,4 @@
+import esportsLogo from '../lib/kov-esports-logo.mjs';
 import {scheduledSync} from '../workers/registry/scheduled.mjs';
 import {readCachedDirectory,registryRedis} from '../workers/registry/core.mjs';
 import {registryNamespace} from '../workers/registry/config.mjs';
@@ -63,6 +64,7 @@ export default async function handler(req,res){
   try{
     ensure(['GET','POST'].includes(req.method),'지원하지 않는 요청입니다.',405);
     const query=req.query||Object.fromEntries(new URL(req.url||'/api/kov',`https://${req.headers.host||'localhost'}`).searchParams);
+    if(query.view==='esports-logo')return esportsLogo(req,res);
     if(query.view==='official-schedule')return officialSchedule(req,res);
     if(query.view==='registry-sync'){ensure(req.method==='POST','POST 요청만 지원합니다.',405);return await scheduledSync(req,res);}
     if(req.method==='GET'&&query.partnerLogo){
@@ -125,3 +127,4 @@ export default async function handler(req,res){
     return res.status(status).json({error:status===500?'처리 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.':error.message,reference:status===500?`KOV_${phase}`:undefined});
   }
 }
+

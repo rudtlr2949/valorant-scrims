@@ -1,6 +1,6 @@
 import {officialLogoUrl} from './lib/kov-official-schedule.mjs';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const mark=(url,label,extra='')=>{const src=officialLogoUrl(url);return `<span class="kos-code ${extra}" aria-hidden="true">${src?`<img src="${esc(src)}" alt="" loading="eager" decoding="async" referrerpolicy="no-referrer">`:''}<span>${esc(label)}</span></span>`;};
+const mark=(url,label,extra='')=>{let src=officialLogoUrl(url);if(src){const u=new URL(src);if(u.hostname==='owcdn.net')src='/api/kov?view=esports-logo&path='+encodeURIComponent(u.pathname);}return `<span class="kos-code ${extra}" aria-hidden="true">${src?`<img src="${esc(src)}" alt="" loading="eager" decoding="async" referrerpolicy="no-referrer">`:''}<span>${esc(label)}</span></span>`;};
 const official='https://www.vlr.gg/matches/';
 let cached=null,pending=null;
 export async function loadOfficialSchedule(){if(cached&&Date.now()-cached.at<900000)return cached.data;if(!pending)pending=fetch('/api/kov?view=official-schedule&logos=2').then(async r=>{if(!r.ok)throw Error();const data=await r.json();cached={at:Date.now(),data};return data;}).finally(()=>pending=null);return pending;}
