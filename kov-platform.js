@@ -204,7 +204,7 @@ function animateSponsorFocus(){
 function render(){
   let content='';try{switch(route[0]){case 'archive':content=archivePage(route[1],route[2],route[3]);break;case 'tournaments':content=tournamentMain();break;case 'tournament':content=tournamentDetail(route[1]);break;case 'apply':content=applicationPage(route[1]);break;case 'bracket':content=bracketPage(route[1]);break;case 'match':content=matchPage(route[1]);break;case 'veto':content=vetoPage(route[1]);break;case 'result':content=resultPage(route[1]);break;case 'registry':content=top('KOV','등록 팀·클랜','운영진 관리 기록을 기준으로 정리한 팀·클랜 명단입니다. 대회 참가 승인은 각 대회에서 확인할 수 있습니다.')+'<kov-registered-teams></kov-registered-teams>';break;case 'sponsors':content=sponsorsPage();break;case 'esports':content=officialSchedulePage();break;case 'records':content=recordsPage();break;case 'hall':content=hallPage();break;case 'admin':content=adminPage();break;default:content=notFound();}}catch(error){content=empty('화면을 불러오지 못했습니다.',error.message,go('대회 메인','tournaments'));}
   if(route[0]==='tournament'&&tour(route[1])?.status!=='finished')content+=sponsorPanel(state,'live-'+route[1],admin(),tour(route[1])?.name);
-  app.innerHTML=statusBar()+(!demo&&storageError&&!['archive','esports'].includes(route[0])?`<div class="kp-note red">${esc(storageError)} ${button('연결 재확인','refresh-server','','small')}</div>`:'')+routeNav()+content+(['tournaments','sponsors'].includes(route[0])?partnerLogoStrip(state):'')+`<footer class="kp-footer"><strong>KOV 발로란트 대회</strong></footer>`;
+  app.innerHTML=statusBar()+(!demo&&storageError&&!['archive','esports'].includes(route[0])?`<div class="kp-note red">${esc(storageError)} ${button('연결 재확인','refresh-server','','small')}</div>`:'')+routeNav()+content+(['tournaments','sponsors'].includes(route[0])?partnerLogoStrip(state):'');
   animateSponsorFocus();
   app.querySelectorAll('.kh-partner-logo img').forEach(img=>{img.onerror=()=>img.remove();});
   const section = ['registry', 'esports', 'records', 'hall', 'sponsors', 'admin'].includes(route[0]) ? route[0] : 'tournaments';
@@ -283,7 +283,6 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-acti
   case 'edit-team':teamEditor(b.dataset.id);break;
   case 'select-sponsors':if(!admin())throw Error('운영진만 대회 스폰서를 선택할 수 있습니다.');showModal('대회 스폰서 선택',sponsorSelectionForm(state,b.dataset.event));break;
   case 'add-partner':partnerEditor();break;
-  case 'toggle-sponsor-motion':{const strip=b.closest('.kh-logo-strip');const paused=strip.classList.toggle('is-paused');b.setAttribute('aria-pressed',String(paused));b.textContent=paused?'로고 순환 재생':'로고 순환 일시정지';break;}
   case 'edit-partner':partnerEditor(b.dataset.id);break;
   case 'delete-partner':{if(!admin())throw Error('운영진 권한이 필요합니다.');const p=partnersFor(state).find(p=>p.id===b.dataset.id);if(!p)break;showModal('스폰서·협력사 삭제', '<p>'+esc(p.name)+'을(를) 스폰서 목록과 대회 홍보에서 숨길까요? 저장된 정보는 보관되며 삭제 직후 되돌릴 수 있습니다.</p>'+button('취소','close-modal')+button('삭제','confirm-delete-partner','data-id="'+esc(p.id)+'"','primary'));break;}
   case 'confirm-delete-partner':await command('deletePartner',{id:b.dataset.id});showModal('삭제 완료','<p>스폰서 목록에서 삭제했습니다.</p>'+button('되돌리기','restore-partner','data-id="'+esc(b.dataset.id)+'"')+button('닫기','close-modal'));render();break;
