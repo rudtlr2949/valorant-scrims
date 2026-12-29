@@ -277,6 +277,9 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-acti
   case 'select-sponsors':if(!admin())throw Error('운영진만 대회 스폰서를 선택할 수 있습니다.');showModal('대회 스폰서 선택',sponsorSelectionForm(state,b.dataset.event));break;
   case 'add-partner':partnerEditor();break;
   case 'edit-partner':partnerEditor(b.dataset.id);break;
+  case 'delete-partner':{if(!admin())throw Error('운영진 권한이 필요합니다.');const p=partnersFor(state).find(p=>p.id===b.dataset.id);if(!p)break;showModal('스폰서·협력사 삭제', '<p>'+esc(p.name)+'을(를) 스폰서 목록과 대회 홍보에서 숨길까요? 저장된 정보는 보관되며 삭제 직후 되돌릴 수 있습니다.</p>'+button('취소','close-modal')+button('삭제','confirm-delete-partner','data-id="'+esc(p.id)+'"','primary'));break;}
+  case 'confirm-delete-partner':await command('deletePartner',{id:b.dataset.id});showModal('삭제 완료','<p>스폰서 목록에서 삭제했습니다.</p>'+button('되돌리기','restore-partner','data-id="'+esc(b.dataset.id)+'"')+button('닫기','close-modal'));render();break;
+  case 'restore-partner':await command('restorePartner',{id:b.dataset.id});modal.close();render();toast('스폰서를 복원했습니다.');break;
   case 'new-tournament':tournamentEditor();break;
   case 'operational-result':if(!admin())throw Error('운영진 권한이 필요합니다.');showModal('관리자 경기 결과 확정',operationalResultForm(match(b.dataset.mid)));break;
   case 'edit-tournament':tournamentEditor(b.dataset.tid);break;
