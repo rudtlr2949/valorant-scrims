@@ -193,7 +193,7 @@ function adminPage(){if(!admin())return top('STAFF ONLY','운영진 관리실','
 function loginRequired(staff=false){return empty(staff?'운영진 권한이 필요합니다.':'Discord 로그인이 필요합니다.',staff?'igyeongsig_ 계정은 서버에서 Discord 계정을 검증한 뒤 운영진 권한을 부여합니다.':'로그인한 팀 주장은 신청·체크인·밴픽·결과 제출을 진행할 수 있습니다.',demo?'<span class="kp-meta">상단 역할에서 운영진 또는 주장을 선택해 주세요.</span>':button('Discord 로그인','login','','primary'));}
 function notFound(){return empty('요청한 대회 또는 경기를 찾을 수 없습니다.','대회 메인에서 다시 선택해 주세요.',go('대회 메인','tournaments'));}
 
-function sponsorsPage(){return top('PARTNERS','스폰서·협력사','KOV와 함께하는 스폰서·협력사를 만나보세요.')+'<div class="kh-home"><section class="kh-section"><div class="kh-heading"><div><h2>스폰서·협력사</h2><p>공식 채널과 제품, 브랜드 소식을 확인하세요.</p></div>'+(admin()?'<button type="button" class="kh-partner-add" data-action="add-partner" aria-label="스폰서 추가">+</button>':'')+'</div>'+partnerCards(state,admin())+'</section></div>';}
+function sponsorsPage(){return top('PARTNERS','스폰서·협력사','KOV와 함께하는 스폰서·협력사를 만나보세요.')+'<div class="kh-home"><section class="kh-section"><div class="kh-heading"><div><p>공식 채널과 브랜드 소식을 확인하세요.</p></div>'+(admin()?'<button type="button" class="kh-partner-add" data-action="add-partner" aria-label="스폰서 추가">+</button>':'')+'</div>'+partnerCards(state,admin(),{directory:true})+'</section></div>';}
 function officialSchedulePage(){return top('VALORANT ESPORTS','공식 e스포츠 경기 일정','VLR.gg 일정·최근 결과 · 한국시간 기준으로 경기 정보를 확인하세요.')+'<kov-official-schedule></kov-official-schedule>';}
 let sponsorFocusFrame=0;
 function animateSponsorFocus(){
