@@ -42,3 +42,6 @@
 
 .kh-logo-window{padding-block:14px}.kh-logo-item img{transform:scale(var(--logo-scale,1));opacity:var(--logo-opacity,.76);filter:saturate(.95);transition:filter .25s}.kh-logo-item:hover img,.kh-logo-item:focus-visible img{transform:scale(var(--logo-scale,1));opacity:1;filter:saturate(1.1)}@media(prefers-reduced-motion:reduce){.kh-logo-item img,.kh-logo-item:hover img,.kh-logo-item:focus-visible img{transform:none;opacity:1}}
 
+/* Compact footer sponsor ribbon */
+.kh-logo-strip{margin-top:28px;padding:6px 0}.kh-logo-window{padding-block:8px}.kh-logo-group{padding:6px 28px}.kh-logo-item{height:64px}.kh-logo-item img{max-height:48px}@media(max-width:620px){.kh-logo-strip{margin-top:20px;padding:4px 0}.kh-logo-window{padding-block:6px}.kh-logo-group{padding:4px 16px}.kh-logo-item{height:52px}.kh-logo-item img{max-height:38px}}
+
